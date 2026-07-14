@@ -1,0 +1,58 @@
+
+index.html
+result.html
+
+# static/
+style.css
+Backend Layer
+from flask import Flask, render_template, request
+import pickle
+import numpy as np
+
+app = Flask(_name_)
+
+model = pickle.load(open("rdf.pkl","rb"))
+scaler = pickle.load(open("scale1.pkl","rb"))
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/predict", methods=["POST"])
+def predict():
+
+    features = [
+        float(request.form['Gender']),
+        float(request.form['Married']),
+        float(request.form['Dependents']),
+        float(request.form['Education']),
+        float(request.form['Self_Employed']),
+        float(request.form['ApplicantIncome']),
+        float(request.form['CoapplicantIncome']),
+        float(request.form['LoanAmount']),
+        float(request.form['Loan_Amount_Term']),
+        float(request.form['Credit_History']),
+        float(request.form['Property_Area'])
+    ]
+
+    data = scaler.transform([features])
+
+    prediction = model.predict(data)
+
+    result = "Loan Approved" if prediction[0] == 1 else "Loan Rejected"
+
+    return render_template("result.html", prediction=result)
+
+if _name_ == "_main_":
+    app.run(debug=True)
+Layer 3: Machine Learning Layer
+import pickle
+
+model = pickle.load(open("rdf.pkl","rb"))
+scaler = pickle.load(open("scale1.pkl","rb"))
+
+sample = [[1,1,0,1,0,4583,1508,128,360,1,2]]
+sample = scaler.transform(sample)
+prediction = model.predict(sample)
+print(prediction)
+
